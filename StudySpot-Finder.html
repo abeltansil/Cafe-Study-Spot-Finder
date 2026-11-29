@@ -332,13 +332,15 @@ footer {
 .map-tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .map-tools button{background:#fff;border:1px solid #d5e3d8;color:#234c3b;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
 #map{height:520px}
+#gmap{width:100%;height:520px;border:0;border-radius:13px;background:#eaf2eb}
+.map-tools .tab.active{background:#234c3b;color:#fff;border-color:#234c3b}
 .pin{background:#234c3b;color:#fff;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px #0004;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
 .pin span{transform:rotate(45deg);font-size:11px;font-weight:700}
 .pin.active{background:#e2a85c;color:#26352e}
 .pop img{width:200px;height:100px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px;background:#eaf2eb}
 .pop a{color:#347653;font-weight:600}
 .cafe-card img{background:#eaf2eb}
-@media(max-width:800px){#map{height:420px}}
+@media(max-width:800px){#map,#gmap{height:420px}}
 </style>
 </head>
 
@@ -461,10 +463,14 @@ footer {
         </div>
 
         <div class="map-tools">
+            <button class="tab active" id="tab-leaflet" onclick="showTab('leaflet')">🛰️ Satelit + Label</button>
+            <button class="tab" id="tab-google" onclick="showTab('google')">🗺️ Google Maps</button>
             <button onclick="fitAll()">Tampilkan semua</button>
             <button onclick="locateMe()">📍 Lokasi saya</button>
         </div>
         <div id="map"></div>
+        <iframe id="gmap" title="Google Maps" loading="lazy" allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade" style="display:none"></iframe>
     </section>
 
 </main>
@@ -598,8 +604,11 @@ const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
     attribution: 'Tiles &copy; Esri'
 });
 
-voyager.addTo(map);
-L.control.layers({ "Peta Jalan": voyager, "OpenStreetMap": streets, "Satelit": satellite }).addTo(map);
+const placeLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+const roadLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+const hybrid = L.layerGroup([satellite, roadLabels, placeLabels]);
+hybrid.addTo(map);
+L.control.layers({ "Satelit + Label": hybrid, "Peta Jalan": voyager, "OpenStreetMap": streets }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
 map.on('click', () => map.scrollWheelZoom.enable());
 map.on('mouseout', () => map.scrollWheelZoom.disable());
@@ -734,7 +743,32 @@ function displayCafes(data) {
     });
 }
 
+let selectedCafe = null;
+
+function gmapSrc(c) {
+    return "https://www.google.com/maps?q=" + c.lat + "," + c.lng +
+        "(" + encodeURIComponent(c.name) + ")&z=17&t=h&output=embed";
+}
+
+function showTab(tab) {
+    const g = tab === "google";
+    document.getElementById("map").style.display = g ? "none" : "block";
+    document.getElementById("gmap").style.display = g ? "block" : "none";
+    document.getElementById("tab-leaflet").classList.toggle("active", !g);
+    document.getElementById("tab-google").classList.toggle("active", g);
+    if (g) {
+        const c = selectedCafe || currentData[0] || cafes[0];
+        const frame = document.getElementById("gmap");
+        const src = gmapSrc(c);
+        if (frame.getAttribute("src") !== src) frame.src = src;
+    } else {
+        map.invalidateSize();
+    }
+}
+
 function focusCafe(cafe) {
+    selectedCafe = cafe;
+    showTab("leaflet");
     const m = markerByName[cafe.name];
     document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
     map.setView([cafe.lat, cafe.lng], 16);
@@ -855,8 +889,11 @@ document.getElementById("noise").addEventListener("change", filterCafes);
 document.getElementById("rating").addEventListener("change", filterCafes);
 document.querySelectorAll(".amenity").forEach(i => i.addEventListener("change", filterCafes));
 
-// TAMPILAN AWAL
+// TAMPILAN AWAL: mulai dari tampilan bumi, lalu terbang ke area cafe
 filterCafes();
+map.setView([-2, 115], 3, { animate: false });
+setTimeout(() => map.flyToBounds(cafes.map(c => [c.lat, c.lng]),
+    { padding: [40, 40], maxZoom: 12, duration: 3 }), 700);
 
 </script>
 
