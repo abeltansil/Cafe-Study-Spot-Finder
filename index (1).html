@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySpot Finder - Find Your Perfect Spot</title>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f7f8f5;
+    color: #26352e;
+}
+
+header {
+    background: #234c3b;
+    color: white;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #b7dcaa;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 14px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #234c3b, #477c5b);
+    color: white;
+    padding: 65px 7%;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #e0eee3;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    background: white;
+    max-width: 650px;
+    margin: auto;
+    display: flex;
+    padding: 8px;
+    border-radius: 12px;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 12px;
+    font-size: 15px;
+    min-width: 0;
+}
+
+.search-box button {
+    background: #e2a85c;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.section-title {
+    margin-bottom: 22px;
+}
+
+.section-title h2 {
+    font-size: 25px;
+    color: #234c3b;
+}
+
+.section-title p {
+    color: #777;
+    margin-top: 7px;
+}
+
+.filter-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 25px;
+}
+
+.filters {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    height: fit-content;
+    box-shadow: 0 3px 15px #00000008;
+}
+
+.filters h3 {
+    margin-bottom: 18px;
+}
+
+.filter-group {
+    margin-bottom: 22px;
+}
+
+.filter-group h4 {
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 13px;
+    margin: 10px 0;
+    color: #555;
+}
+
+.filter-group input {
+    margin-right: 8px;
+    accent-color: #347653;
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: white;
+}
+
+.reset-btn {
+    width: 100%;
+    padding: 11px;
+    background: #eaf2eb;
+    border: none;
+    color: #234c3b;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+    gap: 10px;
+}
+
+.results-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.cafe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.cafe-card {
+    background: white;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px #0000000b;
+    transition: .3s;
+}
+
+.cafe-card:hover {
+    transform: translateY(-5px);
+}
+
+.cafe-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 17px;
+}
+
+.card-content h3 {
+    color: #234c3b;
+    margin-bottom: 8px;
+}
+
+.location {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.rating {
+    color: #d99532;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 12px 0;
+}
+
+.tag {
+    background: #edf4ed;
+    color: #39704e;
+    padding: 6px 9px;
+    font-size: 11px;
+    border-radius: 20px;
+}
+
+.noise {
+    font-size: 13px;
+    color: #666;
+    margin: 10px 0;
+}
+
+.review {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.detail-btn {
+    display: block;
+    text-align: center;
+    background: #234c3b;
+    color: white;
+    text-decoration: none;
+    padding: 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    color: #777;
+}
+
+.map-section {
+    margin-top: 55px;
+}
+
+#map {
+    width: 100%;
+    height: 400px;
+    border-radius: 13px;
+    z-index: 1;
+}
+
+footer {
+    margin-top: 60px;
+    padding: 30px;
+    text-align: center;
+    background: #234c3b;
+    color: white;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .filter-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cafe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    nav {
+        display: none;
+    }
+}
+
+.area-chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #d5e3d8;background:#fff;color:#39704e;padding:6px 10px;font-size:12px;border-radius:20px;cursor:pointer}
+.chip.active{background:#234c3b;color:#fff;border-color:#234c3b}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card-actions .detail-btn.alt{background:#eaf2eb;color:#234c3b}
+.review-toggle{background:none;border:none;color:#347653;font-size:13px;cursor:pointer;padding:0;margin-bottom:12px;font-weight:600}
+.review-list{display:none;margin-bottom:14px;border-top:1px solid #eee}
+.review-list.open{display:block}
+.review-item{padding:11px 0;border-bottom:1px solid #f0f0f0;font-size:13px;color:#555;line-height:1.55}
+.review-item .meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12px;color:#888}
+.review-item .meta b{color:#26352e}
+.review-item .stars{color:#d99532}
+.sample-note{font-size:11px;color:#999;margin-top:8px}
+.map-tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.map-tools button{background:#fff;border:1px solid #d5e3d8;color:#234c3b;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+#map{height:520px}
+#gmap{width:100%;height:520px;border:0;border-radius:13px;background:#eaf2eb}
+.map-tools .tab.active{background:#234c3b;color:#fff;border-color:#234c3b}
+.pin{background:#234c3b;color:#fff;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px #0004;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.pin span{transform:rotate(45deg);font-size:11px;font-weight:700}
+.pin.active{background:#e2a85c;color:#26352e}
+.pop img{width:200px;height:100px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px;background:#eaf2eb}
+.pop a{color:#347653;font-weight:600}
+.cafe-card img{background:#eaf2eb}
+@media(max-width:800px){#map,#gmap{height:420px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">StudySpot<span>.</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#explore">Explore Cafe</a>
+        <a href="#map-section">Map</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <h1>Find Your Perfect Study Spot ☕</h1>
+    <p>
+        Temukan cafe terbaik untuk belajar, bekerja,
+        dan meningkatkan produktivitasmu.
+    </p>
+
+    <div class="search-box">
+        <input type="text" id="search"
+        placeholder="Cari cafe atau lokasi...">
+        <button onclick="filterCafes()">Search</button>
+    </div>
+</section>
+
+<main class="container" id="explore">
+
+    <div class="section-title">
+        <h2>Explore Study Spots</h2>
+        <p>Temukan tempat yang sesuai dengan kebutuhanmu.</p>
+    </div>
+
+    <div class="filter-layout">
+
+        <!-- FILTER -->
+        <aside class="filters">
+            <h3>Filter Amenities</h3>
+
+            <div class="filter-group">
+                <h4>Fasilitas</h4>
+
+                <label>
+                    <input type="checkbox" class="amenity"
+                    value="wifi">
+                    WiFi
+                </label>
+
+                <label>
+                    <input type="checkbox" class="amenity"
+                    value="outlet">
+                    Stopkontak
+                </label>
+
+                <label>
+                    <input type="checkbox" class="amenity"
+                    value="food">
+                    Makanan
+                </label>
+
+                <label>
+                    <input type="checkbox" class="amenity"
+                    value="drink">
+                    Minuman
+                </label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Area</h4>
+                <div class="area-chips" id="areas"></div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Tingkat Kebisingan</h4>
+
+                <select id="noise">
+                    <option value="">Semua tingkat</option>
+                    <option value="Tenang">Tenang</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Ramai">Ramai</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <h4>Minimal Rating</h4>
+
+                <select id="rating">
+                    <option value="0">Semua rating</option>
+                    <option value="3">3+ bintang</option>
+                    <option value="4">4+ bintang</option>
+                    <option value="4.5">4.5+ bintang</option>
+                </select>
+            </div>
+
+            <button class="reset-btn"
+            onclick="resetFilters()">
+                Reset Filter
+            </button>
+        </aside>
+
+        <!-- HASIL PENCARIAN -->
+        <section>
+            <div class="results-header">
+                <h3>Recommended Cafe</h3>
+                <p id="count">0 tempat ditemukan</p>
+            </div>
+
+            <div class="cafe-grid" id="cafe-list"></div>
+        </section>
+
+    </div>
+
+    <!-- MAP -->
+    <section class="map-section" id="map-section">
+        <div class="section-title">
+            <h2>Interactive Cafe Map 📍</h2>
+            <p>Lihat lokasi study spot pada peta.</p>
+        </div>
+
+        <div class="map-tools">
+            <button class="tab active" id="tab-leaflet" onclick="showTab('leaflet')">🛰️ Satelit + Label</button>
+            <button class="tab" id="tab-google" onclick="showTab('google')">🗺️ Google Maps</button>
+            <button onclick="fitAll()">Tampilkan semua</button>
+            <button onclick="locateMe()">📍 Lokasi saya</button>
+        </div>
+        <div id="map"></div>
+        <iframe id="gmap" title="Google Maps" loading="lazy" allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade" style="display:none"></iframe>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 StudySpot Finder | Find Your Focus, Find Your Place.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// DATA CAFE DEMO
+// Nama cafe, ulasan, dan rating adalah DATA CONTOH. Koordinat berada di
+// area nyata (Bekasi, Jakarta, Depok) supaya pin jatuh di jalan yang benar.
+// Ganti dengan data cafe asli sebelum dipublikasikan.
+
+const U = id => `https://images.unsplash.com/${id}?w=700&q=70`;
+
+const cafes = [
+ { name:"Kopi Fokus", location:"Bekasi", area:"Bekasi", rating:4.8, noise:"Tenang",
+   amenities:["wifi","outlet","food","drink"], lat:-6.2230, lng:107.0010,
+   image:U("photo-1445116572660-236099ec97a0"),
+   reviews:[
+    {user:"Rani A.",stars:5,date:"Okt 2026",text:"Tiap meja ada stopkontak, WiFi sekitar 40 Mbps dan stabil. Saya 6 jam ngerjain skripsi tanpa putus."},
+    {user:"Dimas P.",stars:5,date:"Sep 2026",text:"Lantai 2 khusus laptop, tidak boleh telepon. Americano 25 ribu, refill air putih gratis."},
+    {user:"Salsa M.",stars:4,date:"Agu 2026",text:"Sabtu sore penuh, datang sebelum jam 1 siang. Toilet bersih, musala tersedia."}]},
+ { name:"Green Corner Cafe", location:"Bekasi", area:"Bekasi", rating:4.5, noise:"Sedang",
+   amenities:["wifi","food","drink"], lat:-6.1770, lng:106.9730,
+   image:U("photo-1501339847302-ac426a4a7cbb"),
+   reviews:[
+    {user:"Nabila R.",stars:5,date:"Nov 2026",text:"Banyak tanaman, area outdoor teduh. Cocok baca jurnal sambil santai."},
+    {user:"Fikri H.",stars:4,date:"Okt 2026",text:"Colokan hanya di dinding pojok, jadi bawa kabel panjang. Nasi ayam sambal matahari enak, 32 ribu."},
+    {user:"Tara L.",stars:4,date:"Sep 2026",text:"WiFi lancar untuk Zoom, tapi agak lemot kalau ramai weekend."}]},
+ { name:"Ruang Hening", location:"Bekasi", area:"Bekasi", rating:4.7, noise:"Tenang",
+   amenities:["wifi","outlet","drink"], lat:-6.2680, lng:106.9730,
+   image:U("photo-1442512595331-e89e73853f31"),
+   reviews:[
+    {user:"Bagas W.",stars:5,date:"Nov 2026",text:"Aturan no-call berlaku ketat, musik instrumental pelan. Pas buat mengerjakan laporan."},
+    {user:"Putri K.",stars:5,date:"Okt 2026",text:"Kursi ergonomis dengan sandaran, nyaman duduk 5 jam. Es kopi susu 22 ribu."},
+    {user:"Yoga S.",stars:4,date:"Agu 2026",text:"Tidak ada makanan berat, hanya roti dan kue. Buka sampai jam 22.00."}]},
+ { name:"The Quiet Space", location:"Jakarta Timur", area:"Jakarta Timur", rating:4.9, noise:"Tenang",
+   amenities:["wifi","outlet","drink"], lat:-6.1970, lng:106.8800,
+   image:U("photo-1495474472287-4d71bcdd2085"),
+   reviews:[
+    {user:"Alya F.",stars:5,date:"Nov 2026",text:"Perpustakaan mini di sudut ruangan, boleh dibaca gratis. Sangat tenang, bahkan saat jam makan siang."},
+    {user:"Reza T.",stars:5,date:"Okt 2026",text:"Kecepatan WiFi sekitar 60 Mbps, upload juga kencang untuk kirim file besar."},
+    {user:"Mira D.",stars:5,date:"Sep 2026",text:"Pesan meja dulu lewat DM Instagram untuk akhir pekan. Staf ramah dan tidak mengusir meski lama duduk."}]},
+ { name:"Kopi Sudut Duren", location:"Jakarta Timur", area:"Jakarta Timur", rating:4.1, noise:"Sedang",
+   amenities:["wifi","outlet","food","drink"], lat:-6.2300, lng:106.9100,
+   image:U("photo-1521017432531-fbd92d768814"),
+   reviews:[
+    {user:"Hendra G.",stars:4,date:"Okt 2026",text:"Harga mahasiswa: kopi susu 18 ribu, mie goreng 20 ribu. Colokan cukup tapi sering rebutan."},
+    {user:"Citra N.",stars:4,date:"Sep 2026",text:"Ramai oleh anak kampus saat sore, siang hari jauh lebih sepi."},
+    {user:"Ilham Q.",stars:3,date:"Agu 2026",text:"AC kadang kurang dingin di area tengah. Pilih meja dekat jendela."}]},
+ { name:"Urban Coffee", location:"Jakarta Selatan (Kemang)", area:"Jakarta Selatan", rating:4.2, noise:"Ramai",
+   amenities:["wifi","outlet","food","drink"], lat:-6.2700, lng:106.8140,
+   image:U("photo-1554118811-1e0d58224f24"),
+   reviews:[
+    {user:"Kevin O.",stars:5,date:"Nov 2026",text:"Ada meja panjang komunal dan ruang meeting kecil untuk 6 orang. Pas buat kerja kelompok."},
+    {user:"Sinta B.",stars:4,date:"Okt 2026",text:"Musik cukup keras setelah jam 5 sore. Pakai headphone kalau mau fokus."},
+    {user:"Adit Z.",stars:4,date:"Sep 2026",text:"Menu makanan lengkap, croissant almond jadi favorit. Parkir motor luas, mobil agak sulit."}]},
+ { name:"Senopati Brew Lab", location:"Jakarta Selatan (Senopati)", area:"Jakarta Selatan", rating:4.6, noise:"Sedang",
+   amenities:["wifi","outlet","food","drink"], lat:-6.2380, lng:106.8070,
+   image:U("photo-1559925393-8be0ec4767c8"),
+   reviews:[
+    {user:"Maya J.",stars:5,date:"Nov 2026",text:"Barista bisa jelaskan asal biji kopi. V60 Toraja 38 ribu, hasilnya bersih dan tidak pahit."},
+    {user:"Rendy C.",stars:4,date:"Okt 2026",text:"Banyak freelancer, suasana produktif tapi tidak sepi. WiFi dua jalur, jadi tetap cepat."},
+    {user:"Dewi S.",stars:5,date:"Sep 2026",text:"Lantai dua lebih tenang dan punya colokan di bawah tiap meja."}]},
+ { name:"Blok M Study Hub", location:"Jakarta Selatan (Blok M)", area:"Jakarta Selatan", rating:4.3, noise:"Ramai",
+   amenities:["wifi","outlet","food"], lat:-6.2440, lng:106.7990,
+   image:U("photo-1453614512568-c4024d13c247"),
+   reviews:[
+    {user:"Farhan E.",stars:4,date:"Okt 2026",text:"Dekat stasiun MRT Blok M, jalan kaki 5 menit. Cocok buat mampir sebelum atau sesudah kelas."},
+    {user:"Lia V.",stars:4,date:"Sep 2026",text:"Ada bilik belajar berbayar 25 ribu per jam, kedap suara dan bisa dipakai 4 orang."},
+    {user:"Tegar Y.",stars:4,date:"Agu 2026",text:"Ramai di jam pulang kantor. Minuman saja, tidak ada kopi manual brew."}]},
+ { name:"Tebet Teduh", location:"Jakarta Selatan (Tebet)", area:"Jakarta Selatan", rating:4.4, noise:"Tenang",
+   amenities:["wifi","outlet","food","drink"], lat:-6.2260, lng:106.8540,
+   image:U("photo-1511920170033-f8396924c348"),
+   reviews:[
+    {user:"Wulan P.",stars:5,date:"Nov 2026",text:"Rumah lama yang disulap jadi cafe, ada taman kecil dan meja kayu besar. Tenang sekali pagi hari."},
+    {user:"Bayu D.",stars:4,date:"Okt 2026",text:"Buka jam 8 pagi, pas buat sarapan sambil kerja. Roti bakar keju 24 ribu."},
+    {user:"Nadia H.",stars:4,date:"Sep 2026",text:"Colokan terbatas di ruang tengah, lebih banyak di teras."}]},
+ { name:"Menteng Reading Room", location:"Jakarta Pusat (Menteng)", area:"Jakarta Pusat", rating:4.7, noise:"Tenang",
+   amenities:["wifi","outlet","drink"], lat:-6.1960, lng:106.8300,
+   image:U("photo-1521305916504-4a1121188589"),
+   reviews:[
+    {user:"Arief N.",stars:5,date:"Nov 2026",text:"Rak buku penuh dan meja baca dengan lampu individual. Cocok buat riset dan menulis."},
+    {user:"Clara T.",stars:5,date:"Okt 2026",text:"Teh dan kopi saja, tapi harganya ramah (20-30 ribu). Tidak ada batas waktu duduk."},
+    {user:"Joko M.",stars:4,date:"Sep 2026",text:"Tempat kecil, hanya sekitar 20 kursi. Datang pagi supaya kebagian."}]},
+ { name:"Margonda Kopi Kampus", location:"Depok (Margonda)", area:"Depok", rating:4.0, noise:"Ramai",
+   amenities:["wifi","food","drink"], lat:-6.3700, lng:106.8330,
+   image:U("photo-1554118811-1e0d58224f24"),
+   reviews:[
+    {user:"Siti R.",stars:4,date:"Okt 2026",text:"Dekat kampus, harga paling murah di daftar ini. Kopi susu 15 ribu, nasi telur 14 ribu."},
+    {user:"Ajeng L.",stars:4,date:"Sep 2026",text:"Suka dipakai kerja kelompok, jadi suara cukup ramai. WiFi cukup untuk browsing dan Meet."},
+    {user:"Vino K.",stars:3,date:"Agu 2026",text:"Stopkontak sedikit dan sering penuh. Bawa power bank."}]},
+ { name:"Duren Fokus Corner", location:"Jakarta Barat (Tanjung Duren)", area:"Jakarta Barat", rating:4.5, noise:"Sedang",
+   amenities:["wifi","outlet","food","drink"], lat:-6.1770, lng:106.7890,
+   image:U("photo-1495474472287-4d71bcdd2085"),
+   reviews:[
+    {user:"Eko S.",stars:5,date:"Nov 2026",text:"Buka sampai jam 2 pagi, penyelamat saat deadline. Colokan ada di setiap kursi bar."},
+    {user:"Fani G.",stars:4,date:"Okt 2026",text:"Makanan berat banyak pilihan, nasi goreng kambing 38 ribu. Porsi besar."},
+    {user:"Rio A.",stars:5,date:"Sep 2026",text:"WiFi 50 Mbps, ada ruangan semi-tertutup untuk presentasi online."}]}
+];
+
+cafes.forEach(c => {
+    c.avg = c.rating;
+});
+
+const labels = {
+    wifi: "📶 WiFi",
+    outlet: "🔌 Stopkontak",
+    food: "🍜 Makanan",
+    drink: "☕ Minuman"
+};
+
+// ---------- MAP ----------
+const map = L.map('map', { zoomControl: true, scrollWheelZoom: false });
+
+const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+});
+const voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20,
+    attribution: '&copy; OpenStreetMap, &copy; CARTO'
+});
+const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri'
+});
+
+const placeLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+const roadLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+const hybrid = L.layerGroup([satellite, roadLabels, placeLabels]);
+hybrid.addTo(map);
+L.control.layers({ "Satelit + Label": hybrid, "Peta Jalan": voyager, "OpenStreetMap": streets }).addTo(map);
+L.control.scale({ imperial: false }).addTo(map);
+map.on('click', () => map.scrollWheelZoom.enable());
+map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+let markers = [];
+let markerByName = {};
+let currentData = cafes;
+let activeArea = "";
+
+function routeUrl(c) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" + c.lat + "," + c.lng;
+}
+
+function stars(n) {
+    return "★".repeat(n) + "☆".repeat(5 - n);
+}
+
+// ---------- CARDS ----------
+function displayCafes(data) {
+
+    const list = document.getElementById("cafe-list");
+    list.innerHTML = "";
+    document.getElementById("count").innerText = data.length + " tempat ditemukan";
+
+    if (data.length === 0) {
+        list.innerHTML = `
+            <div class="empty">
+                <h3>Oops! Cafe tidak ditemukan.</h3>
+                <p>Coba ubah filter pencarianmu.</p>
+            </div>`;
+        return;
+    }
+
+    data.forEach(cafe => {
+
+        const card = document.createElement("article");
+        card.className = "cafe-card";
+
+        const image = document.createElement("img");
+        image.src = cafe.image;
+        image.alt = cafe.name;
+        image.loading = "lazy";
+
+        const content = document.createElement("div");
+        content.className = "card-content";
+
+        const name = document.createElement("h3");
+        name.textContent = cafe.name;
+
+        const location = document.createElement("p");
+        location.className = "location";
+        location.textContent = "📍 " + cafe.location;
+
+        const rating = document.createElement("div");
+        rating.className = "rating";
+        rating.textContent = "★ " + cafe.rating + " / 5  (" + cafe.reviews.length + " ulasan)";
+
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        cafe.amenities.forEach(item => {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = labels[item];
+            tags.appendChild(tag);
+        });
+
+        const noise = document.createElement("p");
+        noise.className = "noise";
+        noise.textContent = "🔊 Kebisingan: " + cafe.noise;
+
+        // ulasan
+        const first = cafe.reviews[0];
+        const review = document.createElement("p");
+        review.className = "review";
+        review.textContent = '"' + first.text + '" - ' + first.user;
+
+        const toggle = document.createElement("button");
+        toggle.className = "review-toggle";
+        toggle.textContent = "Lihat semua ulasan (" + cafe.reviews.length + ")";
+
+        const rlist = document.createElement("div");
+        rlist.className = "review-list";
+        cafe.reviews.forEach(r => {
+            const item = document.createElement("div");
+            item.className = "review-item";
+
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            const who = document.createElement("span");
+            const b = document.createElement("b");
+            b.textContent = r.user;
+            who.append(b, " · " + r.date);
+            const st = document.createElement("span");
+            st.className = "stars";
+            st.textContent = stars(r.stars);
+            meta.append(who, st);
+
+            const txt = document.createElement("div");
+            txt.textContent = r.text;
+
+            item.append(meta, txt);
+            rlist.appendChild(item);
+        });
+
+        toggle.addEventListener("click", () => {
+            const open = rlist.classList.toggle("open");
+            toggle.textContent = open
+                ? "Sembunyikan ulasan"
+                : "Lihat semua ulasan (" + cafe.reviews.length + ")";
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const button = document.createElement("button");
+        button.className = "detail-btn";
+        button.textContent = "Lihat di Peta";
+        button.addEventListener("click", () => focusCafe(cafe));
+
+        const route = document.createElement("a");
+        route.className = "detail-btn alt";
+        route.textContent = "Rute";
+        route.href = routeUrl(cafe);
+        route.target = "_blank";
+        route.rel = "noopener";
+
+        actions.append(button, route);
+
+        content.append(name, location, rating, tags, noise, review, toggle, rlist, actions);
+        card.append(image, content);
+        list.appendChild(card);
+    });
+}
+
+let selectedCafe = null;
+
+function gmapSrc(c) {
+    return "https://www.google.com/maps?q=" + c.lat + "," + c.lng +
+        "(" + encodeURIComponent(c.name) + ")&z=17&t=h&output=embed";
+}
+
+function showTab(tab) {
+    const g = tab === "google";
+    document.getElementById("map").style.display = g ? "none" : "block";
+    document.getElementById("gmap").style.display = g ? "block" : "none";
+    document.getElementById("tab-leaflet").classList.toggle("active", !g);
+    document.getElementById("tab-google").classList.toggle("active", g);
+    if (g) {
+        const c = selectedCafe || currentData[0] || cafes[0];
+        const frame = document.getElementById("gmap");
+        const src = gmapSrc(c);
+        if (frame.getAttribute("src") !== src) frame.src = src;
+    } else {
+        map.invalidateSize();
+    }
+}
+
+function focusCafe(cafe) {
+    selectedCafe = cafe;
+    showTab("leaflet");
+    const m = markerByName[cafe.name];
+    document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
+    map.setView([cafe.lat, cafe.lng], 16);
+    if (m) setTimeout(() => m.openPopup(), 350);
+}
+
+// ---------- MARKERS ----------
+function popupContent(c) {
+    const box = document.createElement("div");
+    box.className = "pop";
+    const img = document.createElement("img");
+    img.src = c.image;
+    img.alt = c.name;
+    const b = document.createElement("b");
+    b.textContent = c.name;
+    const info = document.createElement("div");
+    info.textContent = c.location + " · ★ " + c.rating + " · " + c.noise;
+    const a = document.createElement("a");
+    a.href = routeUrl(c);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Buka rute di Google Maps";
+    box.append(img, b, info, a);
+    return box;
+}
+
+function displayMarkers(data) {
+
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+    markerByName = {};
+
+    data.forEach(cafe => {
+        const icon = L.divIcon({
+            className: "",
+            html: '<div class="pin"><span>' + cafe.rating.toFixed(1) + '</span></div>',
+            iconSize: [34, 34],
+            iconAnchor: [17, 34],
+            popupAnchor: [0, -34]
+        });
+        const marker = L.marker([cafe.lat, cafe.lng], { icon, title: cafe.name })
+            .addTo(map)
+            .bindPopup(popupContent(cafe));
+        markers.push(marker);
+        markerByName[cafe.name] = marker;
+    });
+
+    fitAll(data);
+}
+
+function fitAll(data) {
+    const d = Array.isArray(data) ? data : currentData;
+    if (!d.length) return;
+    map.fitBounds(d.map(c => [c.lat, c.lng]), { padding: [40, 40], maxZoom: 15 });
+}
+
+function locateMe() {
+    map.locate({ setView: true, maxZoom: 15 });
+}
+let meMarker = null;
+map.on("locationfound", e => {
+    if (meMarker) map.removeLayer(meMarker);
+    meMarker = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 2, fillColor: "#2b7de9", fillOpacity: 1 })
+        .addTo(map).bindPopup("Kamu di sini").openPopup();
+});
+map.on("locationerror", () => alert("Lokasi tidak bisa diakses. Izinkan akses lokasi di browser."));
+
+// ---------- AREA CHIPS ----------
+const areaBox = document.getElementById("areas");
+["", ...Array.from(new Set(cafes.map(c => c.area)))].forEach(a => {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (a === "" ? " active" : "");
+    chip.textContent = a || "Semua";
+    chip.addEventListener("click", () => {
+        activeArea = a;
+        areaBox.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterCafes();
+    });
+    areaBox.appendChild(chip);
+});
+
+// ---------- FILTER ----------
+function filterCafes() {
+
+    const search = document.getElementById("search").value.toLowerCase();
+    const noise = document.getElementById("noise").value;
+    const rating = Number(document.getElementById("rating").value);
+    const selected = Array.from(document.querySelectorAll(".amenity:checked")).map(i => i.value);
+
+    const filtered = cafes.filter(cafe =>
+        (cafe.name.toLowerCase().includes(search) ||
+         cafe.location.toLowerCase().includes(search)) &&
+        (!noise || cafe.noise === noise) &&
+        cafe.rating >= rating &&
+        (!activeArea || cafe.area === activeArea) &&
+        selected.every(i => cafe.amenities.includes(i))
+    );
+
+    currentData = filtered;
+    displayCafes(filtered);
+    displayMarkers(filtered);
+}
+
+function resetFilters() {
+    document.getElementById("search").value = "";
+    document.getElementById("noise").value = "";
+    document.getElementById("rating").value = "0";
+    document.querySelectorAll(".amenity").forEach(i => i.checked = false);
+    activeArea = "";
+    areaBox.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === 0));
+    filterCafes();
+}
+
+// ---------- EVENTS ----------
+document.getElementById("search").addEventListener("input", filterCafes);
+document.getElementById("noise").addEventListener("change", filterCafes);
+document.getElementById("rating").addEventListener("change", filterCafes);
+document.querySelectorAll(".amenity").forEach(i => i.addEventListener("change", filterCafes));
+
+// TAMPILAN AWAL: mulai dari tampilan bumi, lalu terbang ke area cafe
+filterCafes();
+map.setView([-2, 115], 3, { animate: false });
+setTimeout(() => map.flyToBounds(cafes.map(c => [c.lat, c.lng]),
+    { padding: [40, 40], maxZoom: 12, duration: 3 }), 700);
+
+</script>
+
+</body>
+</html>
